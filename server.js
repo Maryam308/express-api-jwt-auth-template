@@ -1,0 +1,31 @@
+const dotenv = require("dotenv");
+dotenv.config();
+const express = require("express");
+const app = express();
+const mongoose = require("mongoose");
+const cors = require("cors");
+const logger = require("morgan");
+
+mongoose.connect(process.env.MONGODB_URI);
+
+mongoose.connection.on("connected", () => {
+  console.log(`Connected to MongoDB ${mongoose.connection.name}.`);
+});
+
+// Middleware should come BEFORE routes
+app.use(cors());
+app.use(express.json());
+app.use(logger("dev"));
+app.use(express.urlencoded({ extended: true }));
+
+// Remove the duplicate express.json() - you have it twice
+
+// Routes go here AFTER middleware
+const testJwtRouter = require("./controllers/test-jwt");
+const authRouter = require("./controllers/auth");
+app.use("/auth", authRouter);
+app.use("/test-jwt", testJwtRouter);
+
+app.listen(3000, () => {
+  console.log("The express app is ready!");
+});
